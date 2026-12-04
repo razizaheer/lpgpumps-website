@@ -10,3 +10,5 @@
 /payu /shipping#payment 301
 /paypal.html /pay 301
 /paypal /pay 301
+/www.razizaheer.com/* https://www.razizaheer.com/ 301
+/www.razizaheer.com https://www.razizaheer.com/ 301
