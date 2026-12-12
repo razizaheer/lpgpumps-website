@@ -115,6 +115,8 @@ for lang, (lname, ename) in LANGS.items():
         h = ''.join(out)
         t = re.search(r'<title>(.*?)</title>', open(f'{SRC}/{f}', encoding='utf-8').read()).group(1)
         h = re.sub(r'<title>.*?</title>', lambda m: '<title>' + d[t] + '</title>', h, count=1)
+        # The hand pump page is English only: translated pages keep linking to their own products page.
+        h = h.replace('href="/lpg-hand-pump"', 'href="/products#manual"')
         # internal links
         h = re.sub(r'href="/((?:products|shipping|about_us|pay)?)((?:#[^"]*)?)"', lambda m: f'href="/{lang}/{m.group(1)}{m.group(2)}"', h)
         h = h.replace(f'value="{BASE}/about_us#contact"', f'value="{BASE}/{lang}/about_us#contact"')
@@ -196,7 +198,8 @@ def add_jsonld(path):
              {"@type": "WebPage", "url": url_, "name": _txt(re.search(r'<title>(.*?)</title>', h, re.S).group(1)), "inLanguage": lang, "isPartOf": {"@id": SITE + "/#site"}}]
     # No Product nodes: the site shows no prices, and Google requires offers, review or
     # aggregateRating on Product markup. Add them back only with real prices (Offer).
-    qa = re.findall(r'<details[^>]*><summary[^>]*>(.*?)</summary>\s*<p[^>]*>(.*?)</p>', h, re.S)
+    # A question may not run past its own </summary> (the language menu is a <details> too).
+    qa = re.findall(r'<details[^>]*><summary[^>]*>((?:(?!</summary>).)*)</summary>\s*<p[^>]*>(.*?)</p>', h, re.S)
     if len(qa) >= 3:
         graph.append({"@type": "FAQPage", "url": url_, "mainEntity": [{"@type": "Question", "name": _txt(q), "acceptedAnswer": {"@type": "Answer", "text": _txt(a)}} for q, a in qa]})
     tag = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace('</', '<\\/') + '</script>\n'
