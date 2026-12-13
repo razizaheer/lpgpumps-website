@@ -61,7 +61,7 @@ def faq(h2, qa):
 def cta(h2, text, product_link, product_label):
     return (f'<section style="{WRAP}; padding-top: 56px"><div style="background: #FFFFFF; border: 1px solid #D5DAD4; border-radius: 10px; padding: 32px; display: flex; flex-direction: column; gap: 14px; max-width: 900px; box-sizing: border-box">'
             f'<h2 style="{H2}">{esc(h2)}</h2><p style="{P}">{text}</p>'
-            f'<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><a href="https://wa.me/918920783083" style="background: #0B7A43; {BTN}">WhatsApp us</a>'
+            f'<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center"><a href="https://wa.me/918384085062" style="background: #0B7A43; {BTN}">WhatsApp us</a>'
             f'<a href="https://t.me/lpgpumps" style="background: #1B7DB3; {BTN}">Telegram</a>'
             f'<a href="{product_link}" style="font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px">{esc(product_label)}</a></div></div></section>')
 

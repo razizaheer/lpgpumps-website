@@ -7,7 +7,7 @@ LANGS = {'es': ('Español', 'Spanish'), 'fr': ('Français', 'French'), 'ar': ('�
 RTL = {'ar': ('IBM+Plex+Sans+Arabic:wght@400;500;600;700', "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif"), 'fa': ('Vazirmatn:wght@400;500;600;700;800', "'Vazirmatn', 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif")}
 BASE = 'https://www.lpgpumps.in'
 units = json.load(open(f'{S}/tr/units.json', encoding='utf-8'))
-PHONE = '⁦+91 89207 83083⁩'
+PHONE = '⁦+91 83840 85062⁩'
 def load(lang):
     d = {}
     for line in open(f'{S}/tr/{lang}.tsv', encoding='utf-8'):
@@ -21,7 +21,7 @@ def load(lang):
     return d
 TOK = re.compile(r'(<!--.*?-->|<style.*?</style>|<script.*?</script>|<svg.*?</svg>|<[^>]+>)', re.S)
 ARABIC = re.compile(r'[؀-ۿ]')
-KEEP = {'Telegram @lpgpumps', 'Telegram', '@lpgpumps', 'YAM', 'info@wingz.in', 'PayPal', 'EMS Speed Post', 'WhatsApp / Viber', 'lpgpumps.in · propanepumps.in', 'WhatsApp +91 89207 83083', 'Web', 'Motor', 'Manual', 'Contact', 'FAQ', 'Message', '1 HP', 'Carton'}
+KEEP = {'Telegram @lpgpumps', 'Telegram', '@lpgpumps', 'YAM', 'info@wingz.in', 'PayPal', 'EMS Speed Post', 'WhatsApp / Viber', 'lpgpumps.in · propanepumps.in', 'WhatsApp +91 83840 85062', 'Web', 'Motor', 'Manual', 'Contact', 'FAQ', 'Message', '1 HP', 'Carton'}
 missing = {}
 def tr_text(s, d, lang):
     k = s.strip()
@@ -219,7 +219,7 @@ def add_guides_link(path, lang):
     a = st.group(1); style = re.search(r'style="([^"]*)"', a).group(1)
     open(path, 'w', encoding='utf-8').write(h.replace(a, a + f'<a href="{href}" style="{style}">{label}</a>', 1))
 # Pre-fill every WhatsApp message with the page it was sent from, so each enquiry shows its source.
-WA = 'https://wa.me/918920783083'
+WA = 'https://wa.me/918384085062'
 PAGE_NAMES = {'index': 'home page', 'products': 'pumps page', 'shipping': 'shipping page', 'about_us': 'contact page',
               'pay': 'PayPal page', 'guides': 'guides page', 'lpg-pump-for-car': 'car pump page',
               'lpg-cylinder-transfer-pump': 'cylinder pump page', 'propane-transfer-pump': 'propane pump page'}

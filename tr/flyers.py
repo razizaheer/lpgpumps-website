@@ -16,7 +16,7 @@ R = sys.argv[1]
 A = os.path.join(R, 'pages', 'assets')
 OUTROOT = os.path.join(R, 'pages', 'flyers')
 EMAIL = 'info@wingz.in'
-WA = 'https://wa.me/918920783083'
+WA = 'https://wa.me/918384085062'
 LANGS = ['es', 'fr', 'ar', 'ru', 'pt', 'el', 'hy', 'vi', 'ms', 'th', 'sw', 'af', 'am', 'ha', 'id', 'tr', 'bn', 'tl', 'pl', 'uk',
          'it', 'de', 'fa', 'ko', 'ja', 'uz', 'az', 'km', 'lo', 'my']
 LANG_EN = {'es': 'Spanish', 'fr': 'French', 'ar': 'Arabic', 'ru': 'Russian', 'pt': 'Portuguese', 'el': 'Greek', 'hy': 'Armenian',
