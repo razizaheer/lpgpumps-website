@@ -21,7 +21,7 @@ def load(lang):
     return d
 TOK = re.compile(r'(<!--.*?-->|<style.*?</style>|<script.*?</script>|<svg.*?</svg>|<[^>]+>)', re.S)
 ARABIC = re.compile(r'[؀-ۿ]')
-KEEP = {'Telegram @lpgpumps', 'Telegram', '@lpgpumps', 'YAM', 'info@wingz.in', 'PayPal', 'EMS Speed Post', 'WhatsApp / Viber', 'lpgpumps.in · propanepumps.in', 'WhatsApp +91 83840 85062', 'Web', 'Motor', 'Manual', 'Contact', 'FAQ', 'Message', '1 HP', 'Carton'}
+KEEP = {'Telegram @lpgpumps', 'Telegram', '@lpgpumps', 'YAM', 'info@wingz.in', 'PayPal', 'EMS Speed Post', 'DHL Express', 'WhatsApp / Viber', 'lpgpumps.in · propanepumps.in', 'WhatsApp +91 83840 85062', 'Web', 'Motor', 'Manual', 'Contact', 'FAQ', 'Message', '1 HP', 'Carton'}
 missing = {}
 def tr_text(s, d, lang):
     k = s.strip()
