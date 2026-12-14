@@ -63,6 +63,8 @@ def add_switcher(h, cur, path):
     return h2
 LANDING = {'tr':'turkey','id':'indonesia','ha':'nigeria','am':'ethiopia','bn':'bangladesh','pl':'poland','uk':'ukraine','tl':'philippines','vi':'vietnam','es':'peru','fr':'mauritius','th':'thailand','sw':'kenya','af':'south-africa'}
 NEWC = {'turkey':'Turkey','indonesia':'Indonesia','nigeria':'Nigeria','ethiopia':'Ethiopia','bangladesh':'Bangladesh','poland':'Poland','ukraine':'Ukraine','philippines':'Philippines','vietnam':'Vietnam'}
+# English-only product pages, linked from the English footer so they are not orphans.
+EN_ONLY = {'lpg-hand-pump': 'Manual LPG hand pump', 'propane-transfer-pump': 'Propane transfer pump'}
 GUIDE = 'guide-fill-car-lpg-tank-from-cylinder'
 # Translated guides: slug -> translation file pattern. A guide is built in every language that has a file.
 GUIDE_FILES = {GUIDE: 'tr/guides/{l}.json', 'guide-lpg-cylinder-to-cylinder-transfer': 'tr/guides/cylinder/{l}.json'}
@@ -87,7 +89,7 @@ for f in sorted(os.listdir(SRC)):
         loc = [l for l, s in LANDING.items() if s == slug]
         if loc: h = head_links(h, '', f[:-5], ['', loc[0]])
         if f[:-5] in GUIDE_LANGS_OF and GUIDE_LANGS_OF[f[:-5]]: h = head_links(h, '', f[:-5], [''] + GUIDE_LANGS_OF[f[:-5]])
-    h, n = FOOT.subn(lambda m: m.group(1) + ''.join(f'<a href="/lpg-pump-{s}" {m.group(2)}>{nm}</a>' for s, nm in NEWC.items()), h); assert n == 1, f
+    h, n = FOOT.subn(lambda m: m.group(1) + ''.join(f'<a href="/lpg-pump-{s}" {m.group(2)}>{nm}</a>' for s, nm in NEWC.items()) + ''.join(f'<a href="/{p}" {m.group(2)}>{nm}</a>' for p, nm in EN_ONLY.items()), h); assert n == 1, f
     open(f'{OUT}/{f}', 'w', encoding='utf-8').write(h)
 for lang, (lname, ename) in LANGS.items():
     d = load(lang); os.makedirs(f'{OUT}/{lang}')
@@ -187,6 +189,7 @@ SITE = 'https://www.lpgpumps.in'
 ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": "Wingz", "brand": {"@type": "Brand", "name": "YAM"},
        "url": SITE + "/", "logo": SITE + "/assets/yam-logo-blue.png", "address": {"@type": "PostalAddress", "addressLocality": "New Delhi", "addressCountry": "IN"},
        "sameAs": ["https://t.me/lpgpumps"]}
+VIDEO_DATES = {'/assets/video-12v-dc.mp4': '2026-10-28', '/assets/video-220v-ac.mp4': '2026-10-28', '/assets/video-1hp.mp4': '2026-10-28', '/assets/video-manual.mp4': '2026-10-28'}
 def add_jsonld(path):
     h = open(path, encoding='utf-8').read()
     if 'application/ld+json' in h: return
@@ -196,6 +199,20 @@ def add_jsonld(path):
     url_ = can.group(1)
     graph = [ORG, {"@type": "WebSite", "@id": SITE + "/#site", "url": SITE + "/", "name": "YAM LPG Pumps", "publisher": {"@id": SITE + "/#org"}},
              {"@type": "WebPage", "url": url_, "name": _txt(re.search(r'<title>(.*?)</title>', h, re.S).group(1)), "inLanguage": lang, "isPartOf": {"@id": SITE + "/#site"}}]
+    # Breadcrumb trail for every page below a home page.
+    home = url('' if lang == 'en' else lang, '')
+    if url_ != home:
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "YAM LPG Pumps", "item": home},
+            {"@type": "ListItem", "position": 2, "name": re.split(r'\s*[|:：]\s*', _txt(re.search(r'<title>(.*?)</title>', h, re.S).group(1)))[0], "item": url_}]})
+    # Pump videos, so they can show in video results.
+    seen = set()
+    for poster, src, label in re.findall(r'<video[^>]*poster="([^"]+)" src="([^"]+)" aria-label="([^"]+)"', h):
+        if src in seen: continue
+        seen.add(src)
+        name = _html.unescape(label).split(':', 1)[-1].strip(); name = name[:1].upper() + name[1:]
+        graph.append({"@type": "VideoObject", "name": name, "description": name, "thumbnailUrl": SITE + poster,
+                      "contentUrl": SITE + src, "uploadDate": VIDEO_DATES.get(src, "2026-10-28"), "inLanguage": lang})
     # No Product nodes: the site shows no prices, and Google requires offers, review or
     # aggregateRating on Product markup. Add them back only with real prices (Offer).
     # A question may not run past its own </summary> (the language menu is a <details> too).
@@ -251,9 +268,30 @@ def add_flyer_buttons(path, lang):
                f'{label}</a>')
         h = h[:i] + sec[:k] + btn + sec[k:] + h[j:]
     open(path, 'w', encoding='utf-8').write(h)
+from PIL import Image as _Image
+_SIZES = {}
+def _size(src):
+    if src not in _SIZES:
+        try: _SIZES[src] = _Image.open(f'{OUT}{src}').size
+        except Exception: _SIZES[src] = None
+    return _SIZES[src]
+def tune_images(path):
+    # width/height stop layout shift; the first image loads first, the rest only when scrolled near.
+    h = open(path, encoding='utf-8').read()
+    a = h.index('<body'); n = [0]
+    def rep(m):
+        tag = m.group(0); n[0] += 1
+        if 'width=' in tag or 'loading=' in tag: return tag
+        src = re.search(r'src="(/assets/[^"]+)"', tag)
+        wh = _size(src.group(1)) if src else None
+        extra = f' width="{wh[0]}" height="{wh[1]}"' if wh else ''
+        extra += ' fetchpriority="high"' if n[0] == 1 else ' loading="lazy" decoding="async"'
+        return tag[:4] + extra + tag[4:]
+    open(path, 'w', encoding='utf-8').write(h[:a] + re.sub(r'<img\b[^>]*>', rep, h[a:]))
 for root, _, fs in os.walk(OUT):
     for fn in fs:
         if fn.endswith('.html'):
+            tune_images(os.path.join(root, fn))
             rel = os.path.relpath(root, OUT)
             add_guides_link(os.path.join(root, fn), '' if rel == '.' else rel)
             add_jsonld(os.path.join(root, fn))
